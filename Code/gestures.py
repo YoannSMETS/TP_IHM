@@ -31,7 +31,7 @@ CIRCLE = [[2.5 + 2.5 * math.cos(2 * math.pi * k / 16),
            2.5 + 2.5 * math.sin(2 * math.pi * k / 16)] for k in range(16)]
 ARROWS = [[[[0., 0.], [6., 0.]], [[6. - h, h], [6., 0.], [6. - h, -h]]] for h in (0.4, 0.8, 1.5)]
 CROSS = [[[0., 0.], [5., 5.]], [[0., 5.], [5., 0.]]]
-# Height ratios: shapes are rotated before being normalized, so the aspect ratio matters
+
 ASPECTS = (0.6, 1.0, 1.6)
 
 
@@ -60,7 +60,6 @@ class GestureRecognizer:
         try:
             result = self.r.recognize(flipped)
         except (IndexError, ValueError, ZeroDivisionError):
-            # dollarN can fail on degenerate input (too few / identical points)
             return None
         if not result["name"] or result["value"] < MIN_SCORE:
             return None

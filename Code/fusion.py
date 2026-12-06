@@ -21,7 +21,7 @@ DEFAULT_COLOR = "gray"
 
 IDLE = "IDLE"
 WAIT_INFO = "WAIT_INFO"          # mandatory information missing (shape, object, destination...)
-WAIT_CLICK = "WAIT_CLICK"        # a spoken deictic waits for its click
+WAIT_CLICK = "WAIT_CLICK"        # waits for its click
 WAIT_COMPLETE = "WAIT_COMPLETE"  # executable, waiting briefly for optional color / position
 
 
@@ -49,7 +49,7 @@ class FusionEngine(IvyServer):
 
     def __init__(self):
         super().__init__("FusionEngine")
-        self.events = queue.Queue()  # Ivy callbacks run on Ivy threads: everything goes through this queue
+        self.events = queue.Queue() 
         self.frame = FusionFrame()
         self.state = IDLE
         self.deadline = None
@@ -61,7 +61,7 @@ class FusionEngine(IvyServer):
         self.start(IVY_BUS)
         print(f"[FUSION] connected to {IVY_BUS}")
 
-    # ---------------- Ivy callbacks (Ivy threads) ----------------
+    # ---------------- (Ivy threads) ----------------
 
     def on_speech(self, agent, parsed, confidence):
         tokens = parse_sra5(parsed)

@@ -6,7 +6,6 @@ COLORS = ("red", "green", "blue")
 SHAPE_FR = {"rectangle": "rectangle", "circle": "cercle", "triangle": "triangle", "diamond": "losange"}
 COLOR_FR = {"red": "rouge", "green": "vert", "blue": "bleu", "gray": "gris"}
 
-# Deictic references that must be completed by a click on the palette
 OBJECT, COLOR, POSITION = "object", "color", "position"
 
 
@@ -14,7 +13,7 @@ OBJECT, COLOR, POSITION = "object", "color", "position"
 class Click:
     x: int
     y: int
-    objects: list  # [(id, shape, color)], topmost first
+    objects: list 
     t: float
 
 
@@ -28,7 +27,7 @@ class FusionFrame:
     position: tuple | None = None    # destination designated by a click
     object_id: int | None = None     # designated object
     gesture_position: tuple | None = None
-    pending: list = field(default_factory=list)  # deictics waiting for a click, in spoken order
+    pending: list = field(default_factory=list)
 
     def reset(self):
         self.__init__()
@@ -72,7 +71,6 @@ class FusionFrame:
         for object_id, shape, color in objects:
             if self.shape and shape != self.shape:
                 continue
-            # For recolor, color is the new color, not a filter
             if self.action in ("move", "delete") and self.color and color != self.color:
                 continue
             return object_id
