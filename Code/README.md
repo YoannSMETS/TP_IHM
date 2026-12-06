@@ -1,6 +1,11 @@
 # Moteur de fusion multimodale — Rapport
 
-> Squelette à compléter (captures d'écran, analyse, conclusion).
+Documents associés (dossier [`Rapport/`](../Rapport/)) :
+
+- [Chronogrammes (PDF)](../Rapport/Chronogramme.pdf)
+- [Machine à états (PDF)](../Rapport/machine_a_etats.drawio.pdf)
+- [Vidéo de démonstration](../Rapport/video_rendu.mp4)
+- [Captures d'écran](../Rapport/ImprEcran/)
 
 ## 1. Introduction
 
@@ -51,9 +56,11 @@ flowchart LR
 
 Distinction clic / geste sur la palette : un appui-relâché dont le tracé fait moins de 6 px est un **clic** ; sinon c'est un **trait**. Le geste (éventuellement multi-traits) est reconnu 0,6 s après le dernier trait.
 
-## 4. Chronogrammes
+## 4. Exemples
 
-Fenêtre d'association clic ↔ parole : **2 s** ; délai d'inactivité d'une commande incomplète : **5 s**.
+Fenêtre d'association clic ↔ parole : **2 s** ; délai d'inactivité d'une commande incomplète : **10 s**.
+
+Les chronogrammes détaillés sont disponibles dans [Chronogramme.pdf](../Rapport/Chronogramme.pdf). Les diagrammes ci-dessous en reprennent les scénarios principaux.
 
 ### « Créer un rectangle ici rouge » + clic
 
@@ -68,7 +75,7 @@ sequenceDiagram
     P->>F: PALETTE_CLICK x y
     Note over F: clic mis en tampon
     S->>F: Parsed=action=create shape=rectangle position=here color=red
-    Note over F: déictique « ici » ← clic tamponné
+    Note over F: designation « ici » ← clic tamponné
     F->>P: PALETTE_CREATE rectangle red x y
     F->>U: ppilot5 « rectangle rouge créé »
 ```
@@ -111,48 +118,22 @@ sequenceDiagram
     Note over F: objet ← clic 1 (filtré par forme+couleur)<br/>destination ← clic 2
     F->>P: PALETTE_MOVE id=2 x y
 ```
-
-<!-- TODO : ajouter les variantes (clic avant / après la parole, geste flèche + « ce rectangle » + « ici »). -->
-
 ## 5. Contrôleur de dialogue
 
 ### Événements
 
 | Événement | Source |
 |---|---|
-| `SPEECH(action?, forme?, couleur?, déictiques…)` | sra5 |
+| `SPEECH(action?, forme?, couleur?, designation..)` | sra5 |
 | `GESTURE(forme \| move \| delete, x, y)` | palette |
 | `CLICK(x, y, objets)` | palette |
 | `T_CLICK` (2 s) | timer |
-| `T_GLOBAL` (5 s) | timer |
+| `T_GLOBAL` (10 s) | timer |
 | `CANCEL` (« annuler ») | sra5 |
 
 ### Machine à états
 
-```mermaid
-stateDiagram-v2
-    [*] --> IDLE
-    IDLE --> WAIT_INFO: SPEECH(action) / GESTURE(move|delete)
-    IDLE --> WAIT_COMPLETE: GESTURE(forme)
-    IDLE --> IDLE: CLICK / mise en tampon
-    WAIT_INFO --> WAIT_CLICK: SPEECH(déictique)
-    WAIT_INFO --> WAIT_COMPLETE: info obligatoire reçue (création)
-    WAIT_INFO --> IDLE: info obligatoire reçue / exécuter
-    WAIT_INFO --> IDLE: T_GLOBAL / abandon
-    WAIT_CLICK --> WAIT_CLICK: CLICK invalide / feedback vocal
-    WAIT_CLICK --> WAIT_INFO: CLICK et info manquante
-    WAIT_CLICK --> WAIT_COMPLETE: CLICK (création, options restantes)
-    WAIT_CLICK --> IDLE: CLICK et commande complète / exécuter
-    WAIT_CLICK --> IDLE: T_CLICK / abandon
-    WAIT_COMPLETE --> WAIT_CLICK: SPEECH(déictique)
-    WAIT_COMPLETE --> IDLE: T_CLICK / exécuter
-    WAIT_COMPLETE --> IDLE: couleur et position connues / exécuter
-    WAIT_INFO --> IDLE: CANCEL
-    WAIT_CLICK --> IDLE: CANCEL
-    WAIT_COMPLETE --> IDLE: CANCEL
-```
-
-Une nouvelle action (parole ou geste) en cours de commande : la commande courante est exécutée si elle est en `WAIT_COMPLETE`, sinon abandonnée.
+Version complète : [machine_a_etats.drawio.pdf](../Rapport/machine_a_etats.drawio.pdf).
 
 ### Matrice états / événements
 
@@ -160,7 +141,7 @@ Une nouvelle action (parole ou geste) en cours de commande : la commande courant
 |---|---|---|---|---|---|---|---|---|
 | IDLE | nouvelle commande | ignoré | création | nouvelle commande | tampon | – | – | – |
 | WAIT_INFO | abandon + nouvelle | fusion | fusion forme (si création) | abandon + nouvelle | tampon | – | abandon | abandon |
-| WAIT_CLICK | abandon + nouvelle | fusion | fusion forme (si création) | abandon + nouvelle | résolution déictique | abandon | – | abandon |
+| WAIT_CLICK | abandon + nouvelle | fusion | fusion forme (si création) | abandon + nouvelle | résolution designation | abandon | – | abandon |
 | WAIT_COMPLETE | exécuter + nouvelle | fusion | exécuter + nouvelle création | exécuter + nouvelle | tampon | exécuter | – | abandon |
 
 ## 6. Conception logicielle
@@ -227,16 +208,45 @@ classDiagram
 
 ## 7. Exemples d'utilisation
 
-<!-- TODO : captures d'écran -->
+Une démonstration complète est disponible dans [video_rendu.mp4](../Rapport/video_rendu.mp4).
 
-## 8. Limites et perspectives
+### Création vocale avec désignation : « dessine un cercle bleu ici » + clic
 
-<!-- TODO -->
+Après la reconnaissance de la phrase, la fusion attend le clic qui résout « ici » (`WAIT_CLICK`) :
 
-## 9. Mode d'emploi
+![Cercle bleu – attente du clic](../Rapport/ImprEcran/Cerclebleu1.png)
+
+Après le clic, le cercle bleu est créé à la position désignée et la fusion revient à `IDLE` :
+
+![Cercle bleu – création](../Rapport/ImprEcran/Cerclebleu2.png)
+
+### Déplacement : « déplace cet objet » + clic objet, puis « ici » + clic destination
+
+La fusion attend le clic qui désigne l'objet à déplacer (`WAIT_CLICK`, `clic:object`) :
+
+![Déplacement – attente de l'objet](../Rapport/ImprEcran/DeplaceOBJ1.png)
+
+Après la désignation de l'objet puis de la destination, l'objet est déplacé (`Moved #1`) :
+
+![Déplacement – objet déplacé](../Rapport/ImprEcran/DeplaceOBJ2.png)
+
+### Création par geste combinée à la parole
+
+Un triangle est dessiné sur la palette. Il est créé en gris par défaut, ou dans la couleur prononcée (« verte ») :
+
+![Geste triangle + couleur vocale](../Rapport/ImprEcran/Gesture1.png)
+
+Enchaînement de plusieurs gestes (flèche de déplacement, triangles) combinés à la parole et aux clics :
+
+![Gestes successifs](../Rapport/ImprEcran/Gesture2.png)
+
+
+## 8. Mode d'emploi
 
 ```
 pip install -r requirements.txt
 launch.bat        (sra5 réel)
 launch.bat sim    (simulateur de parole)
+
+end.bat (fin de l'app)
 ```

@@ -59,7 +59,7 @@ class FusionFrame:
             self.position = (click.x, click.y)
         elif kind == COLOR:
             if not click.objects:
-                return "Il n'y a aucune forme à cet endroit."
+                return "Il n'y a aucune forme a cet endroit."
             self.color = click.objects[0][2]
         elif kind == OBJECT:
             self.object_id = self._match(click.objects)

@@ -99,7 +99,7 @@ class FusionEngine(IvyServer):
         action = next((value for key, value in tokens if key == "action"), None)
         if action == "cancel":
             if self.state != IDLE:
-                self.abort("Commande annulée.")
+                self.abort("Commande annulee.")
             return
         if action:
             self.start_command(action)
@@ -138,9 +138,9 @@ class FusionEngine(IvyServer):
         if self.state == WAIT_COMPLETE:
             self.execute()
         elif self.state == WAIT_CLICK:
-            self.abort("Je n'ai pas reçu de désignation, commande annulée.")
+            self.abort("Je n'ai pas recu de designation, commande annulee.")
         elif self.state == WAIT_INFO:
-            self.abort("Commande incomplète, annulée.")
+            self.abort("Commande incomplete, annulee.")
 
     # ---------------- fusion ----------------
 
@@ -148,7 +148,7 @@ class FusionEngine(IvyServer):
         if self.state == WAIT_COMPLETE:
             self.execute()
         elif self.state != IDLE:
-            self.abort("Commande précédente abandonnée.")
+            self.abort("Commande precedente abandonnee.")
         self.frame.reset()
         self.frame.action = action
 
