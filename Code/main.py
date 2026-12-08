@@ -38,12 +38,12 @@ COLORS = {
 
 SHAPES = ["rectangle", "circle", "triangle", "diamond"]
 
-CLICK_MAX_LENGTH = 6      # px: a shorter press/release path is a click, a longer one a stroke
-GESTURE_END_DELAY = 0.6   # s without a new stroke before recognizing a (multi-stroke) gesture
+CLICK_MAX_LENGTH = 6      # px : un tracé plus court est un clic, un plus long est un trait
+GESTURE_END_DELAY = 0.6   # s sans nouveau trait avant de reconnaître un geste (éventuellement multi-traits)
 
 
 # ============================================================
-# DRAWING OBJECT
+# OBJET GRAPHIQUE
 # ============================================================
 
 @dataclass
@@ -105,7 +105,7 @@ class Shape:
 
 
 # ============================================================
-# WHITEBOARD
+# PALETTE
 # ============================================================
 
 class Whiteboard:
@@ -153,7 +153,7 @@ class Whiteboard:
         self.log(f"Ivy bus: {self.ivy.IVY_BUS}")
 
     # --------------------------------------------------------
-    # SHAPE MANAGEMENT
+    # GESTION DES FORMES
     # --------------------------------------------------------
 
     def create_shape(self, shape_type, color, x, y):
@@ -238,7 +238,7 @@ class Whiteboard:
         return [s for s in reversed(self.shapes) if s.contains(pos)]
 
     # --------------------------------------------------------
-    # IVY EVENTS
+    # ÉVÉNEMENTS IVY
     # --------------------------------------------------------
 
     def process_ivy_events(self):
@@ -275,7 +275,7 @@ class Whiteboard:
                 self.fusion_text = event["text"]
 
     # --------------------------------------------------------
-    # MOUSE : clic = désignation, tracé = geste
+    # SOURIS : clic = désignation, tracé = geste
     # --------------------------------------------------------
 
     def handle_mouse_down(self, pos):
@@ -341,7 +341,7 @@ class Whiteboard:
         self.ivy.send(f"GESTURE name={name} score={score:.2f} x={x} y={y}")
 
     # --------------------------------------------------------
-    # DRAWING
+    # AFFICHAGE
     # --------------------------------------------------------
 
     def log(self, message):
@@ -471,7 +471,7 @@ class Whiteboard:
         pygame.display.flip()
 
     # --------------------------------------------------------
-    # MAIN LOOP
+    # BOUCLE PRINCIPALE
     # --------------------------------------------------------
 
     def run(self):
@@ -507,7 +507,7 @@ class Whiteboard:
 
 
 # ============================================================
-# ENTRY POINT
+# POINT D'ENTRÉE
 # ============================================================
 
 if __name__ == "__main__":

@@ -1,4 +1,4 @@
-"""Speech simulator: buttons sending the same Ivy messages as sra5."""
+"""Simulateur de parole : boutons envoyant les mêmes messages Ivy que sra5."""
 import itertools
 import os
 import tkinter as tk

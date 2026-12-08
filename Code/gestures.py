@@ -6,7 +6,7 @@ MIN_SCORE = 0.3
 
 
 def _closed_variants(vertices):
-    """Every start vertex and both directions of a closed polygon, as one-stroke templates."""
+    """Tous les sommets de départ et les deux sens de parcours d'un polygone fermé (modèles mono-trait)."""
     variants = []
     for path in (vertices, vertices[::-1]):
         for i in range(len(path)):
@@ -36,7 +36,7 @@ ASPECTS = (0.6, 1.0, 1.6)
 
 
 class GestureRecognizer:
-    """$N recognizer: shapes (create), arrow (move), cross (delete)."""
+    """Reconnaisseur $N : formes (création), flèche (déplacement), croix (suppression)."""
 
     def __init__(self):
         self.r = dN.recognizer()
@@ -55,7 +55,7 @@ class GestureRecognizer:
         self.r.add_gesture("delete", CROSS)
 
     def recognize(self, strokes):
-        """strokes in screen coordinates (y down). Returns (name, score) or None."""
+        """strokes en coordonnées écran (y vers le bas). Retourne (nom, score) ou None."""
         flipped = [[[float(x), float(-y)] for x, y in stroke] for stroke in strokes]
         try:
             result = self.r.recognize(flipped)

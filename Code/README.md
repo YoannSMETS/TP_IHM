@@ -206,7 +206,27 @@ classDiagram
 
 `FusionFrame` est réinitialisée après chaque exécution, abandon ou annulation.
 
-## 7. Exemples d'utilisation
+## 7. Justification
+
+### Choix d'architecture
+
+Nous avons choisi une **fusion tardive (sémantique)** par remplissage de *slots* (`FusionFrame`) couplée à un automate à **4 états**. Chaque module (`sra5`, `$N` (librairie dollarN python), clic palette) envoie uniquement des informations symboliques sur Ivy, et `FusionFrame` accumule les paramètres quel que soit leur ordre d'arrivée, ce qui évite de multiplier les états du contrôleur.
+
+### Propriétés CARE
+
+- **Complémentarité** : la parole donne l'action ou les attributs abstraits (« déplacer ce rectangle ici », « de cette couleur ») et le clic fournit la position ou l'objet désigné (*Put-That-There*).
+- **Équivalence** : une action ou une forme peut être exprimée aussi bien à la voix qu'au geste (`$N` : formes, flèche pour déplacer, croix pour supprimer) ; une couleur peut être nommée ou pointée (« de cette couleur » + clic).
+- **Assignation** : sans bouton à l'écran, la désignation spatiale passe uniquement par la souris, tandis que le coloriage et l'annulation passent uniquement par la parole.
+- **Redondance** : sur des formes empilées, le clic renvoie tous les objets sous le curseur et la parole (« ce rectangle rouge ») filtre la liste pour lever l'ambiguïté.
+
+### Gestion temporelle
+
+- **Asynchronisme clic / parole** : le décodage de `sra5` étant plus lent qu'un clic, un clic fait *pendant* « ici » arrive souvent *avant* le message vocal. Les clics sont donc gardés en tampon pendant **2 s** (`CLICK_WINDOW`) et associés dans l'ordre (FIFO) aux désignations attendues (`pending`), que le clic ait lieu avant ou après la parole.
+- **Deux délais distincts** :
+  - **2 s** (`WAIT_CLICK` et `WAIT_COMPLETE`) : délai court pour attendre un clic de désignation, ou laisser le temps d'ajouter une option (« rouge », « ici ») après une création déjà exécutable avant d'appliquer les valeurs par défaut.
+  - **10 s** (`WAIT_INFO`) : délai plus long quand une information obligatoire manque (ex. « créer » seul), afin de laisser le temps de prononcer la suite ou de tracer un geste.
+
+## 8. Exemples d'utilisation
 
 Une démonstration complète est disponible dans [video_rendu.mp4](../Rapport/video_rendu.mp4).
 
@@ -240,8 +260,16 @@ Enchaînement de plusieurs gestes (flèche de déplacement, triangles) combinés
 
 ![Gestes successifs](../Rapport/ImprEcran/Gesture2.png)
 
+## 9. Limites et Perspectives
 
-## 8. Mode d'emploi
+L'apprentissage des gestes `$N` dans `gestures.py` est resté volontairement très simple : les modèles de référence (*templates*) sont définis géométriquement dans le code à partir de coordonnées idéales (avec quelques variantes d'échelle, de sens et de rotation), et non à partir de vrais tracés faits à la main. En pratique, les dessins réalisés à la souris ou au pavé tactile comportent des imprécisions (angles arrondis, boucles mal fermées, formes dessinées en plusieurs traits), ce qui limite parfois la robustesse de la reconnaissance.
+
+Une perspective directe serait d'enrichir cette base d'exemples avec de véritables tracés utilisateurs en développant une petite application d'enregistrement de gestes. Elle permettrait :
+
+- d'ajouter facilement plusieurs façons naturelles de dessiner une même forme (un ou plusieurs traits, habitudes propres à l'utilisateur) pour rendre `$N` plus robuste ;
+- d'enregistrer de nouvelles formes ou de nouveaux gestes de commande sauvegardés dans un fichier externe, sans avoir à coder leurs coordonnées à la main.
+
+## 10. Mode d'emploi
 
 ```
 pip install -r requirements.txt

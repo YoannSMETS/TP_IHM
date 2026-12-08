@@ -1,7 +1,7 @@
-"""Multimodal fusion engine (Ivy agent).
+"""Moteur de fusion multimodale (agent Ivy).
 
-Inputs : sra5 (speech), GESTURE / PALETTE_CLICK (palette)
-Outputs: PALETTE_* commands, FUSION_STATUS, ppilot5 speech feedback
+Entrées : sra5 (parole), GESTURE / PALETTE_CLICK (palette)
+Sorties : commandes PALETTE_*, FUSION_STATUS, retour vocal ppilot5
 """
 import os
 import queue
@@ -14,19 +14,19 @@ from fusion_data import COLOR_FR, SHAPE_FR, SHAPES, Click, FusionFrame
 IVY_BUS = os.environ.get("IVY_BUS", "127.255.255.255:2010")
 TTS_AGENT = os.environ.get("TTS_AGENT", "ppilot5")
 
-CLICK_WINDOW = 2.0       # s: max delay between a click and the speech it completes
-GLOBAL_TIMEOUT = 10.0     # s: inactivity before abandoning an incomplete command
-DEFAULT_POSITION = (425, 412)  # canvas center of the palette
+CLICK_WINDOW = 2.0       # s : délai maximal entre un clic et la parole qu'il complète
+GLOBAL_TIMEOUT = 10.0     # s : inactivité avant abandon d'une commande incomplète
+DEFAULT_POSITION = (425, 412)  # centre d la palette
 DEFAULT_COLOR = "gray"
 
 IDLE = "IDLE"
-WAIT_INFO = "WAIT_INFO"          # mandatory information missing (shape, object, destination...)
-WAIT_CLICK = "WAIT_CLICK"        # waits for its click
-WAIT_COMPLETE = "WAIT_COMPLETE"  # executable, waiting briefly for optional color / position
+WAIT_INFO = "WAIT_INFO"          # information obligatoire manquante (forme, objet, destination...)
+WAIT_CLICK = "WAIT_CLICK"        # attente d'un clic de désignation
+WAIT_COMPLETE = "WAIT_COMPLETE"  # exécutable, attente brève d'une couleur ou position optionnelle
 
 
 def parse_sra5(parsed):
-    """'action=create shape=circle color=red' -> [('action','create'), ...] (order kept)."""
+    """'action=create shape=circle color=red' -> [('action','create'), ...] (ordre conservé)."""
     tokens = []
     for word in parsed.strip().strip("'\"").split():
         key, sep, value = word.partition("=")
@@ -61,7 +61,7 @@ class FusionEngine(IvyServer):
         self.start(IVY_BUS)
         print(f"[FUSION] connected to {IVY_BUS}")
 
-    # ---------------- (Ivy threads) ----------------
+    # ---------------- (threads Ivy) ----------------
 
     def on_speech(self, agent, parsed, confidence):
         tokens = parse_sra5(parsed)
@@ -74,7 +74,7 @@ class FusionEngine(IvyServer):
     def on_click(self, agent, x, y, objects):
         self.events.put(("click", Click(int(x), int(y), parse_objects(objects), time.time())))
 
-    # ---------------- main loop ----------------
+    # ---------------- boucle principale ----------------
 
     def run(self):
         self.publish_status()
@@ -93,7 +93,7 @@ class FusionEngine(IvyServer):
         finally:
             self.stop()
 
-    # ---------------- events ----------------
+    # ---------------- événements ----------------
 
     def handle_speech(self, tokens):
         action = next((value for key, value in tokens if key == "action"), None)
@@ -153,7 +153,7 @@ class FusionEngine(IvyServer):
         self.frame.action = action
 
     def consume_clicks(self):
-        """Match buffered clicks (made before or after the speech) with pending deictics, in order."""
+        """Associe dans l'ordre les clics en tampon (avant ou après la parole) aux déictiques en attente."""
         if self.clicks and time.time() - self.clicks[-1].t > CLICK_WINDOW:
             self.clicks.clear()
         if not self.frame.pending:
@@ -208,7 +208,7 @@ class FusionEngine(IvyServer):
         self.state, self.deadline = IDLE, None
         self.publish_status()
 
-    # ---------------- outputs ----------------
+    # ---------------- sorties ----------------
 
     def say(self, text):
         print(f"[FUSION] say: {text}")

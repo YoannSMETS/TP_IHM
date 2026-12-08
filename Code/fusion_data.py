@@ -19,13 +19,13 @@ class Click:
 
 @dataclass
 class FusionFrame:
-    """Information gathered for the command in progress, filled as messages arrive."""
+    """Informations collectées pour la commande en cours, remplies au fil des messages."""
 
     action: str | None = None        # create | move | delete | recolor
-    shape: str | None = None         # shape to create, or filter to find the object
-    color: str | None = None         # color to apply, or filter (move / delete)
-    position: tuple | None = None    # destination designated by a click
-    object_id: int | None = None     # designated object
+    shape: str | None = None         # forme à créer, ou filtre pour identifier l'objet
+    color: str | None = None         # couleur à appliquer, ou filtre (move / delete)
+    position: tuple | None = None    # destination désignée par un clic
+    object_id: int | None = None     # objet désigné
     gesture_position: tuple | None = None
     pending: list = field(default_factory=list)
 
@@ -33,7 +33,7 @@ class FusionFrame:
         self.__init__()
 
     def merge_speech(self, tokens):
-        """tokens: ordered (key, value) pairs from sra5, without the action."""
+        """tokens : paires ordonnées (clé, valeur) issues de sra5, sans l'action."""
         for key, value in tokens:
             if key == "shape" and value in SHAPES:
                 self.shape = value
@@ -52,7 +52,7 @@ class FusionFrame:
         self.gesture_position = (x, y)
 
     def resolve(self, click):
-        """Assign a click to the first pending deictic. Returns an error message, or None."""
+        """Associe un clic au premier déictique en attente. Retourne un message d'erreur ou None."""
         kind = self.pending[0]
         if kind == POSITION:
             self.position = (click.x, click.y)
@@ -77,7 +77,7 @@ class FusionFrame:
         return None
 
     def missing(self):
-        """Mandatory information still unknown."""
+        """Informations obligatoires encore manquantes."""
         required = {
             "create": {"shape": self.shape},
             "move": {"object": self.object_id, "position": self.position},
@@ -87,7 +87,7 @@ class FusionFrame:
         return [name for name, value in required.items() if value is None]
 
     def has_optional_left(self):
-        """Only creation has optional parameters (color, position)."""
+        """Seule la création possède des paramètres optionnels (couleur, position)."""
         return self.action == "create" and (self.color is None or self.position is None)
 
     def describe(self):

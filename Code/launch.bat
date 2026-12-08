@@ -1,6 +1,6 @@
 @echo off
-rem Usage: launch.bat        -> real speech recognition (sra5)
-rem        launch.bat sim    -> speech simulator instead of sra5
+rem Utilisation : launch.bat        -> reconnaissance vocale réelle (sra5)
+rem               launch.bat sim    -> simulateur de parole à la place de sra5
 setlocal
 cd /d "%~dp0"
 if not defined IVY_BUS set "IVY_BUS=127.255.255.255:2010"
